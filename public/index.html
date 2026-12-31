@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>DK Mini 4WD</title>
+<meta name="claude:search" content="Game simulasi balap mini 4WD 3D berbahasa Indonesia. Lobby dengan mobil 3D yang bisa diputar dan diperbesar, garasi berisi empat mobil, dan time attack dengan jalur start A, B, atau C serta papan catatan waktu. Regulasi Indonesia Damper Class (IDC). Modifikasi dibagi per bagian: depan (stik, derajat tiang, roller, pemberat dan spacer), tengah (stay samping, lubang dan tinggi tiang pemberat), akar (brake stay, Super X, HG, short atau long tail), serta velg dan ban (small carbon mercy, small narrow 3 spoke, bubut velg dan ban, pasang terbalik, jarak). Peringatan kalau pemberat mengenai bodi atau ban. Balapan tiga jalur di arena dalam ruangan dengan tribun, kotak start berpapan lampu SIAP dan GO, jalur layang, tikungan lebar, slope, dan table top. Pemain memilih sasis (Super-1, Super-II, Super X, Super XX, Super TZ, TZ-X, VS, VZ, AR, Super FM, FM-A, MS, MA, ME) dan menyusun plat FRP, karbon, atau PVC berlapis sesuai lubang sekrupnya. Mobil damper style disetel bebas: roda, dinamo, stik depan dengan undergard, stay samping, akar belakang, roller depan dan roller belakang atas-bawah, serta pemberat. Ban dan roller naga bisa dikecilkan per 0,01 mm. Ada halaman analisis, waktu tiap lap, kamera ikut dari atas dengan zoom, kamera isometrik 2.5D, dan jeda. Lintasan bisa dipilih atau disusun sendiri. Fisikanya memakai data motor resmi Tamiya. Mirip simulator Tamiya atau slope racing game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@0,400;0,500;0,600;1,800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body class="garage">
+
+<div id="stage"></div>
+<header id="brand"><h1>DK Mini 4WD</h1><p>Setel, lepas, mendarat.</p></header>
+<div id="chips">
+  <div>Speed checker<strong id="cV"></strong></div>
+  <div>Berat mobil<strong id="cG"></strong></div>
+  <button id="bBodi"></button>
+</div>
+
+<main id="panel" hidden>
+  <div id="pre"><svg id="jump" viewBox="0 0 400 108" role="img" aria-label="Prediksi bagian tersulit"></svg><p id="jtxt" aria-live="polite"></p></div>
+  <ul id="warn" class="warn" aria-live="polite" hidden></ul>
+  <nav id="tabs" aria-label="Kelompok setelan"></nav>
+  <div id="opts">
+    <div id="form"></div>
+
+    <div id="lin" hidden>
+      <section class="f"><b>Tempat balapan</b><div class="seg" id="tema"><button data-tema="arena">Arena dalam ruangan</button><button data-tema="plaza">Plaza Bali</button></div></section>
+      <section class="f"><b>Layout siap pakai</b><small>Ukuran potongan mengikuti Japan Cup Junior Circuit: jalur 11,5 cm, pagar 5 cm, satu keping lurus 54 cm, slope section setinggi 11 cm dengan bidang miring 12°. Jalur layang memakai slope section yang sama. Tikungan lebar meniru lintasan buatan panitia.</small><div class="cards two" id="lay"></div></section>
+      <section class="f"><b>Jumlah lap</b><small id="lapInfo"></small><div class="seg" id="lapSeg"></div></section>
+      <section class="f"><b>Susun sendiri</b><small>Ketuk satu potongan untuk mengubah ukurannya. Ujung lintasan disambung otomatis ke garis start.</small>
+        <ol id="pots"></ol>
+        <p id="otomatis"></p><p id="trkWarn" aria-live="polite"></p>
+        <b>Tambah potongan</b><div class="seg" id="tambah"></div>
+      </section>
+    </div>
+
+    <div id="ana" hidden>
+      <div class="stats" id="aStat"></div>
+      <section class="f"><b>Kecepatan di lap pertama</b><small id="aCap"></small><svg id="aC" role="img" aria-label="Grafik kecepatan sepanjang lap pertama"></svg></section>
+      <section class="f"><b>Lompatan di lap pertama</b><ol id="aEv"></ol></section>
+      <section class="f"><b>Waktu tiap lap</b><ol id="aLap"></ol></section>
+      <section class="f"><b>Pembanding: video lomba damper</b><small>Mobil terdepan di video lomba kirimanmu (3 lap 12,43 dtk), diukur bingkai demi bingkai; ketelitian sekitar ±8%. Angka dalam km/jam, kecuali lompatan. Angka mobilmu: rata-rata di lap kedua dan seterusnya di lintasan ini. Lintasan di video tidak persis sama, jadi bandingkan per jenis keping, bukan waktu totalnya.</small><ol id="aVid"></ol></section>
+      <p id="aTip"></p>
+    </div>
+
+    <div id="cek" hidden>
+      <div class="stats" id="stats"></div>
+      <section class="f"><b>Regulasi</b><small>Damper mengikuti Peraturan Nasional IMI untuk Indonesia Damper Class (IDC). Bebas: tanpa pemeriksaan, waktunya tidak masuk papan catatan.</small><div class="seg" id="reg"><button data-reg="damper">Damper (IDC)</button><button data-reg="bmax" disabled>B-MAX · segera hadir</button><button data-reg="bebas">Bebas</button></div></section>
+      <section class="f"><b>Kelas motor</b><small>Tuned: Rev, Atomic, dan Torque-Tuned. Dash: sampai Ultra-Dash; Plasma-Dash dilarang.</small><div class="seg" id="kls"><button data-kls="dash">Damper Dash</button><button data-kls="tuned">Damper Tuned</button></div></section>
+      <section class="f"><b>Mutu grafik</b><small>Ringan paling lancar: tanpa efek dan tanpa bayangan lampu. HP mulai dari Ringan. Kalau gambar masih tersendat, game menurunkannya sendiri.</small><div class="seg" id="mutu"><button data-m="ringan">Ringan</button><button data-m="sedang">Sedang</button><button data-m="tinggi">Tinggi</button></div></section>
+      <details id="gfx"><summary>Efek gambar satu per satu</summary><p>Matikan satu per satu untuk melihat bedanya.</p><div id="efek"></div></details>
+      <details id="scr"><summary></summary><ul></ul><p>Rangkuman untuk game. Aturan panitia lomba bisa berbeda.</p></details>
+      <details id="ang"><summary>Angka sendiri</summary>
+        <p>Kosongkan untuk memakai angka komponen. Kalau salah satu diisi, mobil hanya lolos di regulasi Bebas.</p>
+        <div class="ang">
+          <label>Rasio gir<input type="number" inputmode="decimal" id="xGir" min="2" max="8" step="0.1" placeholder="bawaan"></label>
+          <label>Putaran motor di 3,0 V (rpm)<input type="number" inputmode="numeric" id="xRpm" min="5000" max="40000" step="100" placeholder="bawaan"></label>
+          <label>Torsi beban (mN·m)<input type="number" inputmode="decimal" id="xTorsi" min="0.5" max="4" step="0.1" placeholder="bawaan"></label>
+          <label>Efisiensi gir (%)<input type="number" inputmode="numeric" id="xEta" min="40" max="95" step="1" placeholder="78"></label>
+          <label>Bobot tambahan (g)<input type="number" inputmode="numeric" id="xBobot" min="-30" max="100" step="1" placeholder="0"></label>
+        </div>
+      </details>
+      <button id="bDef">Kembalikan setelan awal</button>
+      <details id="sumber"><summary>Sumber data dan rumus</summary>
+        <p>Putaran, torsi, dan arus motor dari lembar spesifikasi resmi Tamiya. Ukuran lintasan dari Japan Cup Junior Circuit. Kecepatan dihitung dari putaran motor, rasio gir, dan diameter ban; lompatan dihitung sebagai gerak peluru.</p>
+        <p>Start: mobil berdiri di papan box start yang terangkat, dinamo menyala, roda berputar kencang di papan yang licin. Saat GO palang terangkat dan papan jatuh jadi turunan pendek; mobil turun ke lintasan dengan roda masih melengking, jadi ban selip dulu sebelum bisa menarik. Putaran roda dan laju mobil dihitung terpisah. Cengkeram ban yang selip bergantung pada rasio selipnya (beda laju roda dan mobil dibagi laju roda): roda yang berputar di tempat tinggal punya sebagian kecil cengkeramnya, dan cengkeram itu kembali seiring laju mobil mendekati laju roda. Karena itu start dari box lama selipnya, sedangkan selip sesudah mendarat cepat pulih. Ban di as yang menanggung beban lebih besar lebih menentukan: sasis bermotor depan berat di depan (Tamiya menyebut titik berat FM-A ke depan; besarnya perkiraan saya), jadi ban depan yang licin membuatnya paling lama selip. Ukuran box start, cengkeram tiap jenis ban (menggigit, selip, berputar di tempat), dan hambatan dalam baterai berikut kontaknya (NiMH 0,08 ohm, alkaline 0,45 ohm per pasang) semuanya perkiraan saya; saya tidak menemukan data ukurnya.</p>
+        <p>Dinamo: tiap dinamo punya garis putaran–torsinya sendiri, dihitung sebagai motor DC (tegangan = kt × putaran + arus × hambatan lilitan; torsi = kt × (arus − arus tanpa beban)). Tiga angka itu diambil dari titik beban anjuran Tamiya (nilai tengah rpm, torsi, dan arus) yang dianggap berlaku pada 2,4 V, ditambah rpm tanpa beban pada 3 V. Anggapan 2,4 V berasal dari pengukuran mini4wd-racemate: pada 2,3 V berbeban, Sprint-Dash berputar sekitar 23.300 rpm dengan 3,3 A dan Power-Dash 21.100 rpm dengan 2,8 A, hampir sama dengan angka resmi keduanya. Rpm tanpa beban Sprint-Dash (38.300) dan Power-Dash (33.100) dari pengukuran yang sama; Hyper-Dash 3 (29.000) dari rentang yang dilaporkan pemain; dinamo lain perkiraan saya, 1,5 kali rpm beban anjurannya. Semua dinamo dianggap sudah break-in, jadi putarannya dihitung 6% di atas angka itu. Angka 6% dicocokkan dengan ukuran pemain: Ultra-Dash yang sudah break-in dengan gir 5:1 terbaca sekitar 37 km/jam di speed checker; di game kombinasi itu memberi 37 km/jam pada 3,2 V dengan ban 24,2 mm. Angka "Speed checker" di garasi adalah laju roda bebas: yang menahan hanya gir, as, dan bearing. Baterai dan dinamo dihitung sebagai satu rangkaian, jadi dinamo yang rakus arus seperti Ultra-Dash paling banyak kehilangan tegangan. Tegangan baterai juga susut selama balapan: kelebihan di atas tegangan mapan (NiMH 2,7 V) habis mengikuti muatan yang ditarik dinamo, kira-kira dua pertiganya setelah 25 mAh; kedua angka itu perkiraan saya. Ultra-Dash tetap dinamo legal paling bertenaga, tapi keunggulannya baru terasa di laju tinggi, dengan baterai penuh, dan dengan ban yang sanggup menyalurkannya. Tikungan: gesekan roller sebanding gaya ke pagar, sedangkan seretan ban ke samping sebanding berat mobil. Pembandingnya pengukuran Mini4Science pada mobil 189 g, gir 4:1, ban 26,1 mm di oval 8,7 m: laju rata-rata Hyper-Dash PRO 5,95, Mach-Dash PRO 6,17, Torque-Tuned 2 PRO 5,07, Atomic-Tuned 2 PRO 4,81, dan Rev-Tuned 2 PRO 4,79 m/dtk. Untuk mobil dan oval yang sama pada 2,75 V, model ini sekarang memberi 6,72, 7,07, 5,47, 5,46, dan 5,44 m/dtk, jadi 8–14% lebih kencang dari ukuran itu. Sebabnya: sejak dicocokkan dengan video lomba, angka speed checker pemain, dan penilaian pemain soal tikungan, dinamo dianggap sudah break-in (putaran +6%) dan gesekan tikungan diturunkan dua kali. Light-Dash PRO paling jauh: terukur 4,71, model 6,10 m/dtk. Pembanding kedua dari pemain: di layout Layang putar balik yang asli, waktu terbaik lomba (BTO) 3 lap 13 detik, rata-rata sekitar 20 km/jam; di model ini mobil bawaan dengan baterai 3,2 V mencatat sekitar 12,7 detik di layout yang sama (Ultra-Dash gir 5:1 12,71; Power-Dash gir 4:1 12,70), jadi sekitar 2% lebih cepat dari BTO itu. Semua tikungan di layout itu datar. Lawan di balapan cepat adalah rakitan acak yang lolos scrutineering, dipilih yang waktunya dekat dengan perkiraan waktu mobil pemain. Goyangan bodi di antara pagar, miring di tikungan, dan anggukan hidung hanya tampilan; hasil balapan tidak bergantung padanya.</p>
+        <p>Lompatan: mobil lepas searah bidang miring di titik rodanya tidak lagi menekan lintasan, lalu bergerak seperti peluru; jauhnya bergantung pada laju saat lepas, jadi dinamo, gir, ban, dan tegangan mengubahnya. Di udara roda dan jangkar dinamo menambah putaran, dan sasis terpuntir ke arah sebaliknya: hidung terangkat, makin kuat untuk dinamo bertorsi besar, gir berangka besar, dan roda berat. Kelembaman roda dan jangkar dinamo perkiraan saya. Suara dinamo, ban selip, roller, gemuruh ban, dan ketukan sambungan keping disintesis; nadanya mengikuti putaran dinamo hasil hitungan. Suara benturan, penonton, dan tepuk tangan dari rekaman bebas pakai.</p>
+        <p>Pembanding video: laju tiap bagian lintasan dicocokkan dengan satu video lomba damper kiriman pemain (30 bingkai per detik, papan waktu 12,43 dtk untuk 3 lap). Videonya saya susun jadi foto tampak atas; skalanya dari panjang keping 54 cm dan lebar jalur, lalu posisi mobil terdepan diukur tiap bingkai. Hasilnya: lurusan lantai 25–27 km/jam, jalur layang sekitar 24 km/jam, tikungan 180° dilewati hampir tanpa kehilangan laju (sekitar 26 km/jam), tikungan S sesudah table top sekitar 21 km/jam, lepas landas di slope sekitar 24 km/jam dengan terbang 2,4 m selama 0,35 dtk (sudut lepas sekitar 12°), lap terbang 3,99 dan 4,17 dtk. Dari situ tiga hal diubah: gesekan dasar di tikungan diturunkan (dulu memotong 15–20% laju di tiap tikungan 180°), bidang miring slope section jadi 12° (dulu 15°, lompatannya kepanjangan), dan dinding jembatan ganti jalur dianggap lebih tinggi dari dinding biasa. Ketelitian ukurannya sekitar ±8%; bagian lintasan di sisi jauh tertutup penonton, jadi panjang lap video (sekitar 25,7 m) adalah perkiraan, dan startnya tidak terekam.</p>
+        <p>Pembanding roller: pengaruh ukuran roller belakang di tikungan mengikuti uji timer FNToys di lintasan datar yang isinya belokan (SFM, Power-Dash, gir 4,2:1, baterai 1,55 V per sel). Di sana roller 13 mencatat 11,73 dtk, roller 17 11,84 dtk, dan roller 19 11,88 dtk: makin besar roller makin mengerem di belokan. Panjang lintasan uji itu tidak diketahui, jadi yang dicocokkan hanya selisihnya: di lintasan zig-zag datar buatan sendiri, model ini memberi roller 17 lebih lambat 0,8% dan roller 19 lebih lambat 1,3% (terukur 0,9% dan 1,3%). Di uji kedua FNToys dengan stay lain, roller 19 jauh lebih lambat (12,35–12,56 dtk); itu tidak ditiru. Atas penilaian pemain bahwa mobil masih terlalu mengerem di tikungan, gesekan tikungan diturunkan lagi 10–18%, bergantung ukuran roller belakang. Karena mobil jadi tiba lebih kencang di rintangan, dinding jembatan ganti jalur dianggap 0,5–1 cm lebih tinggi, layout Teknikal mendapat satu lurusan tambahan sesudah ombak, dan ombak di Oval dasar diturunkan dari 1 cm ke 0,8 cm, supaya mobil bawaan dan dua mobil contoh tetap finis.</p>
+        <p>Panel lurus 54 cm dan radius tikungan 54 cm dihitung dari ukuran oval resmi 306 × 144 cm. Ukuran dan berat sasis serta daftar sasis yang cocok untuk tiap plat dari Tamiya; lebar lubang roller dari pengukuran siso-lab. Susunan part damper style mengikuti tutorial publik FNToys; game ini tidak dibuat atau disponsori oleh FNToys, Tamiya, atau IMI. Pemeriksaan regulasi merangkum Peraturan Nasional IMI untuk Indonesia Damper Class. Dua hal mengikuti praktik lomba IDC sekarang menurut pemain, berbeda dari dokumen IMI 2023 itu: Ultra-Dash boleh di kelas Dash, dan sepasang baterai boleh sampai 3,2 V. Nama part memakai nama produk aslinya; bodi adalah rancangan sendiri. Bentuk akar (stik roller, brake stay yang menggantung di belakang-bawahnya, pemberat belakang tepat di belakang stik) dan dua mobil contoh FM-A digambar menurut foto mobil pemain; nama produk plat persegi di foto itu belum dipastikan. Panjang mobil dihitung sampai tepi belakang brake stay. Lintasan: tiap keping digambar terpisah. Warnanya menurut permintaan pemain: slope section dan rintangan lompat merah; rainbow changer, jembatan ganti jalur dan tikungan bank (velo) putih; lurusan dan tikungan lain bergantian kuning, putih, merah (urutannya diatur game). Satu keping lurus 54 cm, sama dengan keping Tamiya dan HJH. Layout Tiga table top disusun dari gambar Mini4WD Online Track Editor kiriman pemain; rainbow changer disederhanakan: jalur jembatannya mengikuti tikungan 180°, tidak memotong di dalamnya. Slope dan table top memakai bentuk slope section Tamiya: alas 54 cm, tinggi 11 cm, bidang miring 15°, kaki curam dan puncak landai menurut pengukuran Mini4Science; jari-jari lengkung kaki dan puncaknya perkiraan. Jalur layang dibuat dari slope section yang sama, jadi tingginya 11 cm. Layout Seri damper meniru urutan rintangan di race damper style Samarinda 2025 yang diceritakan FNToys, ukurannya perkiraan. Perkiraan lain: ukuran, berat, dan jarak keluar velg, pengaruh tebal karet, ruang bodi untuk pemeriksaan tabrakan pemberat, pengaruh spacer pemberat, brake stay, plat Super X, dan letak stik. Yang masih perkiraan saya: letak lubang pasang dan bentuk plat (disusun supaya cocok dengan daftar resmi itu), berat plat, kekakuan, bentuk sasis 3D, daftar gir untuk sebagian sasis, torsi macet motor, efisiensi gir, karakter dinamo, ukuran asli ban, pantulan dan cengkeram ban, berat dan gesekan roller, berat koin, burger, dan galon, jarak stay samping, ukuran aerohimon, dan besar pengaruh tiap setelan pada lompatan, panjang slope, bentuk ombak, dan bentuk jembatan ganti jalur. Tikungan lebar dan jalur layang bukan potongan resmi.</p>
+        <ul></ul>
+      </details>
+    </div>
+  </div>
+  <div id="acts"><button id="bLobi">‹ Lobby</button><button id="bMobil">Ganti mobil</button><button class="go" id="bSolo">Time attack</button><button id="bRace" hidden></button><button id="bTour" hidden></button></div>
+</main>
+
+<div id="lobi" hidden>
+  <header id="lAtas"><h1>DK Mini 4WD</h1><button id="lNama" aria-label="Ganti nama pemain"></button></header>
+  <div id="lPilih"><button id="lPrev" aria-label="Mobil sebelumnya">‹</button><button id="lCar" aria-label="Kelola mobil di garasi"></button><button id="lNext" aria-label="Mobil berikutnya">›</button></div>
+  <main id="lBawah">
+    <div class="stats" id="lStat"></div>
+    <ul id="lWarn" class="warn" aria-live="polite" hidden></ul>
+    <section id="lTA"><span class="tag">Time attack</span><h2 id="lTrk"></h2><p id="lInfo"></p>
+      <b id="lJl">Jalur start</b><div class="seg" id="lJalur" role="group" aria-labelledby="lJl"><button data-j="0">Jalur A</button><button data-j="1">Jalur B</button><button data-j="2">Jalur C</button></div>
+      <button class="go" id="lGo">Mulai time attack</button><button id="lRace"><b>Balapan cepat</b><small>Lawan dua mobil, jalur diundi</small></button></section>
+    <div id="lMenu"><button id="lGar"><b>Garasi</b><small>Modifikasi mobil</small></button><button id="lLin"><b>Lintasan</b><small>Pilih atau susun sendiri</small></button><button disabled><b>Lomba</b><small>Segera hadir</small></button><button disabled><b>Kelas B-MAX</b><small>Segera hadir</small></button></div>
+    <section id="lPapan"><b>Catatan waktu di lintasan ini</b><ol id="lRek"></ol></section>
+  </main>
+</div>
+<div id="zg"><button id="lZi" aria-label="Perbesar mobil">+</button><button id="lZo" aria-label="Perkecil mobil">−</button></div>
+<div id="grs" class="tutup" hidden><section role="dialog" aria-labelledby="gT"><h2 id="gT">Garasi</h2><p>Paling banyak 4 mobil. Setelan tiap mobil tersimpan sendiri di browser ini.</p><label for="gNama">Nama pemain</label><input type="text" id="gNama" maxlength="14" autocomplete="off" spellcheck="false"><div id="slots"></div><div class="b"><button class="go" id="gTutup">Selesai</button></div></section></div>
+
+<div id="hud" hidden>
+  <div id="top">
+    <div id="bar"><b id="venue"></b><span id="jenis"></span></div>
+    <div id="papan">
+      <ol id="board" aria-label="Urutan"></ol>
+      <div id="sisi"><div id="spd"><strong>0</strong> km/jam</div><div id="bat" title="Tegangan baterai"><i><b></b></i><span>2,8 V</span></div><ol id="laps" aria-label="Waktu tiap lap"></ol></div>
+    </div>
+  </div>
+  <div id="msg" aria-live="polite"></div>
+  <canvas id="map" width="300" height="192"></canvas>
+  <div id="tools">
+    <button class="go" id="bPause">Jeda</button><button id="bCam">Atas</button><button id="bSnd">Suara</button>
+    <button id="bZi" aria-label="Dekatkan kamera">+</button><button id="bZo" aria-label="Jauhkan kamera">−</button><button id="bTempo" aria-label="Kecepatan tayang">1×</button>
+  </div>
+</div>
+<div id="jeda" class="tutup" hidden><section role="dialog" aria-labelledby="jT"><h2 id="jT">Jeda</h2><p id="jM">Mutu grafik</p><div class="seg" id="mutuJ" role="group" aria-labelledby="jM"><button data-m="ringan">Ringan</button><button data-m="sedang">Sedang</button><button data-m="tinggi">Tinggi</button></div><div class="b"><button class="go" id="bLanjut">Lanjutkan</button><button id="bUlang">Ulangi</button><button id="bKeluar">Ke lobby</button></div></section></div>
+<div id="res" class="tutup" hidden><section role="dialog" aria-labelledby="rT"><h2 id="rT"></h2><ol id="rL"></ol><p id="rLap"></p><svg id="rC" role="img" aria-label="Grafik kecepatan"></svg><small id="cap"></small><p id="tip"></p><div class="b" id="rB"></div></section></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.150.0/build/three.min.js"></script>
+<script src="js/data.js"></script>
+<script src="js/plat.js"></script>
+<script src="js/track.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/world.js"></script>
+<script src="js/grafis.js"></script>
+<script src="js/ui.js"></script>
+</body></html>
